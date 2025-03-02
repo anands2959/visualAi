@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { motion, useMotionValue, useTransform } from "framer-motion"
+import { motion, useMotionValue, useTransform, PanInfo } from "framer-motion"
 import { useImageStore } from "@/lib/store"
 
 export default function Resizable() {
@@ -10,7 +10,7 @@ export default function Resizable() {
   const setImageHeight = useImageStore((state) => state.setImageHeight)
   const setImageWidth = useImageStore((state) => state.setImageWidth)
 
-  const handleDragEnd = (e) => {}
+  const handleDragEnd = (e: any, info: PanInfo) => {}
 
   return (
     <motion.div className="border-4 relative w-full h-full ">
