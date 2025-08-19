@@ -70,40 +70,51 @@ export default function Layers() {
   return (
     <MCard
       layout
-      className="basis-[320px] shrink-0  scrollbar-thin scrollbar-track-secondary overflow-y-scroll scrollbar-thumb-primary scrollbar-thumb-rounded-full scrollbar-track-rounded-full overflow-x-hidden relative flex flex-col shadow-2xl"
+      className="basis-[320px] shrink-0 scrollbar-thin scrollbar-track-secondary overflow-y-scroll scrollbar-thumb-primary scrollbar-thumb-rounded-full scrollbar-track-rounded-full overflow-x-hidden relative flex flex-col shadow-2xl border-l"
     >
-      <CardHeader className="sticky top-0 z-50 px-4 py-6  min-h-28 bg-card shadow-sm">
+      <CardHeader className="sticky top-0 z-50 px-4 py-6 min-h-28 bg-card/80 backdrop-blur-sm shadow-sm border-b">
         {layerComparisonMode ? (
           <div>
-            <CardTitle className="text-sm pb-2">Comparing...</CardTitle>
-            <CardDescription className="flex gap-2 items-center">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="h-3 w-3 rounded-full bg-primary animate-pulse"></div>
+              <CardTitle className="text-sm font-medium">Comparing Layers</CardTitle>
+            </div>
+            <CardDescription className="flex gap-2 items-center p-2 bg-background/50 rounded-md border">
               <Image
                 alt="compare"
                 width={32}
                 height={32}
                 src={getLayerName(comparedLayers[0]) as string}
+                className="rounded-sm object-cover border"
               />
-              {comparedLayers.length > 0 && <ArrowRight />}
+              {comparedLayers.length > 0 && <ArrowRight className="text-primary" />}
               {comparedLayers.length > 1 ? (
                 <Image
                   alt="compare"
                   width={32}
                   height={32}
                   src={getLayerName(comparedLayers[1]) as string}
+                  className="rounded-sm object-cover border"
                 />
               ) : (
-                "Nothing here"
+                <span className="text-xs text-muted-foreground italic">Select a layer</span>
               )}
             </CardDescription>
           </div>
         ) : (
-          <div className="flex flex-col gap-1 ">
-            <CardTitle className="text-sm ">
-              {activeLayer.name || "Layers"}
-            </CardTitle>
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2">
+              <div className="h-0.5 w-6 bg-gradient-to-r from-primary to-secondary rounded-full"></div>
+              <CardTitle className="text-sm font-medium">
+                {activeLayer.name || "Layers"}
+              </CardTitle>
+            </div>
             {activeLayer.width && activeLayer.height ? (
-              <CardDescription className="text-xs">
-                {activeLayer.width}X{activeLayer.height}
+              <CardDescription className="text-xs flex items-center gap-1">
+                <span className="inline-flex items-center justify-center rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary ring-1 ring-inset ring-primary/20">
+                  {activeLayer.width}×{activeLayer.height}
+                </span>
+                <span className="text-muted-foreground">{activeLayer.format}</span>
               </CardDescription>
             ) : null}
           </div>
@@ -137,12 +148,15 @@ export default function Layers() {
                   }
                 }}
               >
-                <div className="relative p-4 flex items-center">
+                <div className="relative p-4 flex items-center hover:bg-secondary/50 transition-colors">
                   <div className="flex gap-2 items-center h-8 w-full justify-between">
                     {!layer.url ? (
-                      <p className="text-xs font-medium justify-self-end ">
-                        New layer
-                      </p>
+                      <div className="flex items-center gap-1">
+                        <span className="h-2 w-2 rounded-full bg-primary"></span>
+                        <p className="text-xs font-medium">
+                          New layer
+                        </p>
+                      </div>
                     ) : null}
                     <LayerImage layer={layer} />
                     {layers.length !== 1 && (

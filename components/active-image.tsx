@@ -18,26 +18,43 @@ export default function ActiveImage() {
 
   const renderLayer = (layer: Layer) => (
     <div className="relative w-full h-full flex items-center justify-center">
-      {layer.resourceType === "image" && (
-        <Image
-          alt={layer.name || "Image"}
-          src={layer.url || ""}
-          fill={true}
-          className={cn(
-            "rounded-lg object-contain",
-            generating ? "animate-pulse" : ""
-          )}
-        />
-      )}
-      {layer.resourceType === "video" && (
-        <video
-          width={layer.width}
-          height={layer.height}
-          controls
-          className="rounded-lg object-contain max-w-full max-h-full"
-          src={layer.transcriptionURL || layer.url}
-        />
-      )}
+      <div className="relative rounded-xl overflow-hidden shadow-2xl border border-border/50 bg-card/20 backdrop-blur-sm">
+        {layer.resourceType === "image" && (
+          <div className="relative">
+            <Image
+              alt={layer.name || "Image"}
+              src={layer.url || ""}
+              width={layer.width || 800}
+              height={layer.height || 600}
+              className={cn(
+                "object-contain max-h-[80vh]",
+                generating ? "animate-pulse" : ""
+              )}
+            />
+            {layer.name && (
+              <div className="absolute bottom-2 left-2 bg-background/80 backdrop-blur-sm px-2 py-1 rounded-md text-xs font-medium">
+                {layer.name}
+              </div>
+            )}
+          </div>
+        )}
+        {layer.resourceType === "video" && (
+          <div className="relative">
+            <video
+              width={layer.width}
+              height={layer.height}
+              controls
+              className="rounded-lg object-contain max-w-full max-h-[80vh]"
+              src={layer.transcriptionURL || layer.url}
+            />
+            {layer.name && (
+              <div className="absolute bottom-2 left-2 bg-background/80 backdrop-blur-sm px-2 py-1 rounded-md text-xs font-medium">
+                {layer.name}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   )
 
@@ -51,16 +68,22 @@ export default function ActiveImage() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="w-full relative h-svh p-24 bg-secondary flex flex-col items-center justify-center"
+        className="w-full relative h-svh p-6 md:p-12 lg:p-24 bg-gradient-to-br from-background to-secondary/30 flex flex-col items-center justify-center"
       >
-        <ImageComparison layers={comparisonLayers} />
+        <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
+        <div className="relative z-10 w-full h-full flex items-center justify-center">
+          <ImageComparison layers={comparisonLayers} />
+        </div>
       </motion.div>
     )
   }
 
   return (
-    <div className="w-full relative h-svh p-24 bg-secondary flex flex-col items-center justify-center">
-      {renderLayer(activeLayer)}
+    <div className="w-full relative h-svh p-6 md:p-12 lg:p-24 bg-gradient-to-br from-background to-secondary/30 flex flex-col items-center justify-center">
+      <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
+      <div className="relative z-10 w-full h-full flex items-center justify-center">
+        {renderLayer(activeLayer)}
+      </div>
     </div>
   )
 }

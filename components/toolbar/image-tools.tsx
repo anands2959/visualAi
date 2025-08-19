@@ -6,6 +6,7 @@ import GenRemove from "@/components/toolbar/gen-remove"
 import BgRemove from "./bg-remove"
 import AIBackgroundReplace from "./bg-replace"
 import ExtractPart from "./extract-part"
+import ImageModify from "./image-modify"
 
 export default function ImageTools() {
   return (
@@ -16,6 +17,7 @@ export default function ImageTools() {
       <AIBackgroundReplace />
       <ExtractPart />
       <BgRemove />
+      <ImageModify />
     </>
   )
 }

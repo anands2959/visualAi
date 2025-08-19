@@ -3,9 +3,9 @@ import cloudinary from "cloudinary"
 import { checkImageProcessing } from "@/server/url_process"
 
 cloudinary.v2.config({
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
-  cname: process.env.CLOUDINARY_NAME,
+  cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY,
+  api_secret: process.env.NEXT_PUBLIC_CLOUDINARY_API_SECRET
 })
 
 export async function GET(request: NextRequest) {
@@ -45,21 +45,36 @@ export async function GET(request: NextRequest) {
       ? `${parts[0]}/upload/${selected}/${parts[1]}`
       : activeUrl!
 
-    // Poll the URL to check if the image is processed
+    // Poll the URL to check if the image is processed with exponential backoff
     let isProcessed = false
-    const maxAttempts = 20
-    const delay = 1000 // 1 second
+    const maxAttempts = 60 // Increased max attempts
+    let delay = 500 // Start with 500ms delay
+    let consecutiveErrors = 0
+    const maxConsecutiveErrors = 3
+    
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
-      isProcessed = await checkImageProcessing(url)
+      try {
+        isProcessed = await checkImageProcessing(url)
+        consecutiveErrors = 0 // Reset error counter on success
 
-      if (isProcessed) {
-        break
+        if (isProcessed) {
+          break
+        }
+      } catch (error) {
+        consecutiveErrors++
+        if (consecutiveErrors >= maxConsecutiveErrors) {
+          throw new Error(`Image processing failed after ${maxConsecutiveErrors} consecutive errors`)
+        }
+        console.warn(`Attempt ${attempt + 1}/${maxAttempts} failed:`, error)
       }
+      
+      // Exponential backoff with max delay of 8 seconds
+      delay = Math.min(delay * 1.5, 8000)
       await new Promise((resolve) => setTimeout(resolve, delay))
     }
 
     if (!isProcessed) {
-      throw new Error("Image processing timed out")
+      throw new Error(`Image processing timed out after ${maxAttempts} attempts`)
     }
     return NextResponse.json({
       url,
